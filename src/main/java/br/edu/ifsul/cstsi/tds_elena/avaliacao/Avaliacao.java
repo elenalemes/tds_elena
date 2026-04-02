@@ -13,9 +13,7 @@ import java.time.LocalDate;
 
 //cada user só pode avaliar um jogo uma unica vez. quando ele quiser mudar a avaliação, vamos sobrepor a linha no banco
 @Entity
-@Table(name = "avaliacoes", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"user_id", "jogo_id"})
-})
+@Table(name = "avaliacoes")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -23,19 +21,20 @@ import java.time.LocalDate;
 @Setter
 public class Avaliacao {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @EmbeddedId
+    private AvaliacaoId id;
 
     @Column(nullable = false)
     private int nota;
     private LocalDate data_avaliacao;
 
     @ManyToOne
+    @MapsId("userId")
     @JoinColumn(name = "user_id")
     private User user;
 
     @ManyToOne
+    @MapsId("jogoId")
     @JoinColumn(name = "jogo_id")
     private Jogo jogo;
 
