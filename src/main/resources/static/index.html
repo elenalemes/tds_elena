@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adapta - Catálogo de Jogos Educacionais</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <header>
+        <a href="/" class="logo">Adapta</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="#jogos">Jogos</a></li>
+            <li><a href="/sobre">Sobre nós</a></li>
+            <li><a href="/blog">Blog</a></li>
+        </ul>
+        <a href="/login" class="btn-login">Login</a>
+    </header>
+
+    <main>
+        <div class="page-title">
+            <h1>Catálogo de Jogos</h1>
+            <p>Explore nossa coleção de jogos educacionais modernos e acessíveis.</p>
+        </div>
+
+        <section class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Pesquisar jogos por nome...">
+            </div>
+            <div class="filter-box">
+                <select id="categoryFilter">
+                    <option value="">Todas as categorias</option>
+                    <option value="matematica">Matemática</option>
+                    <option value="portugues">Português</option>
+                    <option value="ciencias">Ciências</option>
+                    <option value="logica">Lógica</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="games-grid" id="gamesGrid">
+            <!-- Os cards serão carregados dinamicamente via JS -->
+            <div id="noResults" class="no-results">
+                <h2>Nenhum jogo encontrado</h2>
+                <p>Tente ajustar sua busca ou filtro para encontrar o que procura.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Dados Mockados para demonstração da estrutura dinâmica
+        // No futuro, isso será substituído por um fetch da API do Spring Boot
+        const games = [
+            {
+                id: 1,
+                titulo: "Aventura dos Números",
+                descricao: "Um jogo emocionante para praticar operações básicas de matemática de forma lúdica e divertida.",
+                imagem: "https://images.unsplash.com/photo-1596495578065-6e0763fa1178?auto=format&fit=crop&q=80&w=400",
+                categoria: "matematica"
+            },
+            {
+                id: 2,
+                titulo: "Desafio das Palavras",
+                descricao: "Aprimore seu vocabulário e ortografia resolvendo enigmas linguísticos em diferentes níveis.",
+                imagem: "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&q=80&w=400",
+                categoria: "portugues"
+            },
+            {
+                id: 3,
+                titulo: "Exploradores do Corpo Humano",
+                descricao: "Viaje por dentro dos sistemas do corpo humano e aprenda sobre biologia de um jeito inovador.",
+                imagem: "https://images.unsplash.com/photo-1532187875605-2fe35851142b?auto=format&fit=crop&q=80&w=400",
+                categoria: "ciencias"
+            },
+            {
+                id: 4,
+                titulo: "Mestre da Lógica",
+                descricao: "Desenvolva o raciocínio lógico-matemático com desafios de sequências, padrões e quebra-cabeças.",
+                imagem: "https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?auto=format&fit=crop&q=80&w=400",
+                categoria: "logica"
+            },
+            {
+                id: 5,
+                titulo: "Laboratório de Química",
+                descricao: "Misture elementos e descubra reações químicas incríveis neste simulador educacional seguro.",
+                imagem: "https://images.unsplash.com/photo-1532634896-26909d0d4b89?auto=format&fit=crop&q=80&w=400",
+                categoria: "ciencias"
+            },
+            {
+                id: 6,
+                titulo: "Gramática Divertida",
+                descricao: "Aprenda as regras da língua portuguesa através de minijogos interativos e desafiadores.",
+                imagem: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&q=80&w=400",
+                categoria: "portugues"
+            }
+        ];
+
+        const gamesGrid = document.getElementById('gamesGrid');
+        const noResults = document.getElementById('noResults');
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+
+        function renderGames(filteredGames) {
+            // Limpa o grid (exceto a div de noResults)
+            const cards = gamesGrid.querySelectorAll('.game-card');
+            cards.forEach(card => card.remove());
+
+            if (filteredGames.length === 0) {
+                noResults.style.display = 'block';
+                return;
+            }
+
+            noResults.style.display = 'none';
+
+            filteredGames.forEach(game => {
+                const card = document.createElement('a');
+                card.className = 'game-card';
+                card.href = `/jogos/${game.id}`; // URL para a página individual do jogo
+                
+                card.innerHTML = `
+                    <div class="game-image">
+                        <img src="${game.imagem}" alt="${game.titulo}">
+                    </div>
+                    <div class="game-info">
+                        <h3>${game.titulo}</h3>
+                        <p>${game.descricao}</p>
+                        <span class="btn-game">Acessar Jogo</span>
+                    </div>
+                `;
+                
+                // Previne o link padrão se clicado no botão (opcional, aqui o card todo é o link)
+                gamesGrid.appendChild(card);
+            });
+        }
+
+        function filterGames() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedCategory = categoryFilter.value;
+
+            const filtered = games.filter(game => {
+                const matchesSearch = game.titulo.toLowerCase().includes(searchTerm);
+                const matchesCategory = selectedCategory === "" || game.categoria === selectedCategory;
+                return matchesSearch && matchesCategory;
+            });
+
+            renderGames(filtered);
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', filterGames);
+        categoryFilter.addEventListener('change', filterGames);
+
+        // Renderização inicial
+        renderGames(games);
+    </script>
+</body>
+</html>

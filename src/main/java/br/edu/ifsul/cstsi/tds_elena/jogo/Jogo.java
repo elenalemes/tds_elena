@@ -28,6 +28,7 @@ public class Jogo {
     private String titulo;
     private String descricao;
     private String jogo;
+    private String imagem;
 
     //@ManyToOne
     //@JoinColumn(name = "user_id")
@@ -37,6 +38,9 @@ public class Jogo {
     @ManyToMany(mappedBy = "jogos")
     private List<Categoria> categorias;
     //um jogo pode ter varias categorias e uma categoria pode pertencer a varios jogos
+
+  //  @ManyToMany(mappedBy = "jogos")
+   // private List<Habilidade> habilidades;
 
     @OneToMany(mappedBy = "jogo", cascade = CascadeType.ALL)
     private List<Avaliacao> avaliacoes;

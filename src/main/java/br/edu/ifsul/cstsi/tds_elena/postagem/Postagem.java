@@ -28,6 +28,7 @@ public class Postagem {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+
     //cada postagem pertence a um usuario
     //um usuario pode ter muitas postagens
 
